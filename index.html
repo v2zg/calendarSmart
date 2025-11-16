@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقويم - محسّن</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            color: #1d1d1f;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .app-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff3b30 0%, #ff6961 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .header h1 { font-size: 28px; font-weight: 700; }
+        .container { max-width: 800px; margin: 0 auto; padding: 24px 20px; }
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .input-label { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: block; }
+        .text-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 150px;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        .text-input:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+        }
+        .examples {
+            background: #f5f5f7;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 12px;
+        }
+        .examples-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+        .examples-list { font-size: 13px; color: #86868b; line-height: 1.6; }
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: #007aff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+        .btn-primary:hover { background: #0051d5; }
+        .appointments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .section-title { font-size: 22px; font-weight: 700; }
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .count-badge {
+            background: #007aff;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .export-all-btn, .delete-all-btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+        }
+        .export-all-btn { background: #34c759; }
+        .export-all-btn:hover { background: #2fb350; }
+        .delete-all-btn { background: #ff3b30; }
+        .delete-all-btn:hover { background: #e6342a; }
+        .appointment-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .appointment-card.court-session {
+            border-right: 4px solid #ff9500;
+        }
+        .appointment-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ff9500;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .appointment-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+        .appointment-meta { display: flex; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            color: #86868b;
+        }
+        .reminder-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #34c759;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .appointment-description {
+            background: #f5f5f7;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .appointment-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f5f5f7;
+        }
+        .btn-action {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-apple { background: #34c759; color: white; }
+        .btn-delete { background: #ff3b30; color: white; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #86868b; }
+        .empty-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .confirm-modal.show { display: flex; }
+        .confirm-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .confirm-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+        .confirm-message { font-size: 15px; color: #86868b; margin-bottom: 24px; line-height: 1.5; }
+        .confirm-buttons { display: flex; gap: 12px; }
+        .confirm-btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .confirm-btn-cancel { background: #f5f5f7; color: #1d1d1f; }
+        .confirm-btn-delete { background: #ff3b30; color: white; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="app-icon">📅</div>
+            <h1>التقويم الذكي</h1>
+        </div>
+    </div>
+    <div class="container">
+        <div class="input-section">
+            <label class="input-label">أضف مواعيدك (نص عادي أو رسائل المحكمة)</label>
+            <textarea id="textInput" class="text-input" placeholder="مثال:
+غدا موعد في المحكمة الساعة 4 مساء
+الأربعاء اجتماع مع العميل 10 صباحا
+
+أو الصق رسالة المحكمة كاملة..."></textarea>
+            <div class="examples">
+                <div class="examples-title">💡 أمثلة:</div>
+                <div class="examples-list">
+                    • غدا موعد في المحكمة الساعة 4 مساء<br>
+                    • الأربعاء اجتماع مع العميل 10 صباحا<br>
+                    • الصق رسالة المحكمة كاملة - سيتم التعرف عليها تلقائياً
+                </div>
+            </div>
+            <button class="btn-primary" onclick="addAppointments()">إضافة المواعيد</button>
+        </div>
+        <div class="appointments-header">
+            <h2 class="section-title">مواعيدي</h2>
+            <div class="header-actions">
+                <button class="export-all-btn" id="exportAllBtn" onclick="exportAllToCalendar()" style="display: none;">📥 تحميل الكل</button>
+                <button class="delete-all-btn" id="deleteAllBtn" onclick="handleDeleteAll()" style="display: none;">🗑️ حذف الكل</button>
+                <span class="count-badge" id="countBadge">0</span>
+            </div>
+        </div>
+        <div id="appointmentsList"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-box">
+            <div class="confirm-title">⚠️ تأكيد الحذف</div>
+            <div class="confirm-message" id="confirmMessage"></div>
+            <div class="confirm-buttons">
+                <button class="confirm-btn confirm-btn-cancel" onclick="closeConfirm()">إلغاء</button>
+                <button class="confirm-btn confirm-btn-delete" onclick="confirmDelete()">حذف الكل</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var appointments = [];
+
+        function loadAppointments() {
+            var stored = localStorage.getItem('appointments');
+            if (stored) {
+                try { appointments = JSON.parse(stored); } 
+                catch (e) { appointments = []; }
+            }
+        }
+
+        function saveAppointments() {
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 3000);
+        }
+
+        function showConfirm(message, callback) {
+            var modal = document.getElementById('confirmModal');
+            var messageEl = document.getElementById('confirmMessage');
+            messageEl.textContent = message;
+            modal.classList.add('show');
+            window.confirmCallback = callback;
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        function confirmDelete() {
+            closeConfirm();
+            if (window.confirmCallback) window.confirmCallback();
+        }
+
+        function handleDeleteAll() {
+            if (appointments.length === 0) {
+                showToast('لا توجد مواعيد للحذف');
+                return;
+            }
+            var count = appointments.length;
+            showConfirm(
+                'هل أنت متأكد من حذف جميع المواعيد (' + count + ' موعد)؟\n\nلا يمكن التراجع عن هذا الإجراء!',
+                function() {
+                    appointments = [];
+                    saveAppointments();
+                    displayAppointments();
+                    showToast('🗑️ تم حذف ' + count + ' موعد');
+                }
+            );
+        }
+
+        // Convert Hijri to Gregorian (more accurate formula)
+        function hijriToGregorian(day, month, year) {
+            // More accurate conversion formula
+            // Based on the fact that Hijri year is approximately 354.36 days
+            // and starts from July 16, 622 CE
+            
+            var hijriMonthDays = [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29];
+            
+            // Calculate total days from start of Hijri calendar
+            var totalDays = (year - 1) * 354 + Math.floor((3 + 11 * year) / 30);
+            
+            // Add days for complete months
+            for (var i = 0; i < month - 1; i++) {
+                totalDays += hijriMonthDays[i];
+            }
+            
+            // Add remaining days
+            totalDays += day;
+            
+            // Hijri epoch: July 16, 622 CE (Julian day 1948440)
+            // Gregorian epoch: January 1, 1 CE (Julian day 1721426)
+            var julianDay = totalDays + 1948439;
+            
+            // Convert Julian day to Gregorian date
+            var a = julianDay + 32044;
+            var b = Math.floor((4 * a + 3) / 146097);
+            var c = a - Math.floor((146097 * b) / 4);
+            var d = Math.floor((4 * c + 3) / 1461);
+            var e = c - Math.floor((1461 * d) / 4);
+            var m = Math.floor((5 * e + 2) / 153);
+            
+            var gregorianDay = e - Math.floor((153 * m + 2) / 5) + 1;
+            var gregorianMonth = m + 3 - 12 * Math.floor(m / 10);
+            var gregorianYear = 100 * b + d - 4800 + Math.floor(m / 10);
+            
+            return new Date(gregorianYear, gregorianMonth - 1, gregorianDay);
+        }
+
+        function parseCourtMessage(text) {
+            var appointments = [];
+            
+            // More intelligent counting: only count dates that have a corresponding time nearby
+            var validDateTimePairs = 0;
+            
+            // Find all date patterns
+            var allDates = [];
+            var hijriPattern = /(\d{2})\/(\d{2})\/(\d{4})\s*هـ?/g;
+            var gregorianPattern = /(\d{2})\/(\d{2})\/(\d{4})\s*م/g;
+            
+            var match;
+            while ((match = hijriPattern.exec(text)) !== null) {
+                allDates.push({pos: match.index, type: 'hijri', match: match[0]});
+            }
+            while ((match = gregorianPattern.exec(text)) !== null) {
+                allDates.push({pos: match.index, type: 'gregorian', match: match[0]});
+            }
+            
+            // Find all times
+            var timePattern = /الساعة[:\s]*(\d{1,2}):?(\d{2})?\s*(صباحاً?|مساءً?|ظهراً?|ص|م)/g;
+            var allTimes = [];
+            while ((match = timePattern.exec(text)) !== null) {
+                allTimes.push({pos: match.index, match: match[0]});
+            }
+            
+            // Count valid pairs (date followed by time within 200 characters)
+            for (var i = 0; i < allDates.length; i++) {
+                for (var j = 0; j < allTimes.length; j++) {
+                    var distance = allTimes[j].pos - allDates[i].pos;
+                    if (distance > 0 && distance < 200) {
+                        validDateTimePairs++;
+                        break; // Count this date only once
+                    }
+                }
+            }
+            
+            // If we only have ONE valid date-time pair, treat as single message
+            if (validDateTimePairs === 1) {
+                var appointment = parseSingleCourtMessage(text);
+                if (appointment) {
+                    appointments.push(appointment);
+                }
+                return appointments;
+            }
+            
+            // If we have multiple pairs, split more carefully
+            var messages = text.split(/[-]{5,}|_{5,}|={5,}|\n\n\n+/);
+            
+            for (var msgIndex = 0; msgIndex < messages.length; msgIndex++) {
+                var message = messages[msgIndex].trim();
+                if (!message) continue;
+                
+                // Skip if this section doesn't have both date AND time
+                var hasDate = message.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+                var hasTime = message.match(/الساعة[:\s]*(\d{1,2}):?(\d{2})?\s*(صباحاً?|مساءً?|ظهراً?|ص|م)/);
+                
+                if (!hasDate || !hasTime) continue;
+                
+                var appointment = parseSingleCourtMessage(message);
+                if (appointment) {
+                    // Check for duplicates
+                    var isDuplicate = false;
+                    for (var i = 0; i < appointments.length; i++) {
+                        if (appointments[i].date === appointment.date &&
+                            appointments[i].time === appointment.time) {
+                            isDuplicate = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!isDuplicate) {
+                        appointments.push(appointment);
+                    }
+                }
+            }
+            
+            return appointments;
+        }
+        
+        function parseSingleCourtMessage(message) {
+            // Check if this looks like a court message
+            if (!message.includes('القضية') && !message.includes('الجلسة') && 
+                !message.includes('المحكمة') && !message.includes('المقامة') &&
+                !message.includes('الدعوى') && !message.includes('نظر')) {
+                return null;
+            }
+            
+            // Extract case number - multiple patterns
+            var caseNumber = '';
+            var casePatterns = [
+                /القضية رقم[:\s]*(\d+)/,
+                /رقم القضية[:\s]*(\d+)/,
+                /القضية[:\s]+(\d+)/,
+                /للطلب رقم[:\s]*(\d+)/,
+                /الطلب رقم[:\s]*(\d+)/,
+                /الدعوى رقم[:\s]*(\d+)\s*لعام\s*(\d+)/,
+                /دعوى رقم[:\s]*(\d+)/,
+                /رقم[:\s]*(\d+)\s*لعام\s*(\d+)/
+            ];
+            for (var cp = 0; cp < casePatterns.length; cp++) {
+                var caseMatch = message.match(casePatterns[cp]);
+                if (caseMatch) {
+                    caseNumber = caseMatch[1];
+                    if (caseMatch[2]) caseNumber += '/' + caseMatch[2]; // Add year if present
+                    break;
+                }
+            }
+            
+            // Extract parties - multiple patterns
+            var plaintiff = '';
+            var defendant = '';
+            
+            var plaintiffPatterns = [
+                /المقامة من[:\s]*([^\n]+?)(?:\s*ضد|\n|$)/,
+                /المدعي[:\s]*([^\n]+?)(?:\s*ضد|\n|$)/,
+                /من[:\s]*([^\n]+?)(?:\s*ضد|\n|$)/
+            ];
+            
+            for (var pp = 0; pp < plaintiffPatterns.length; pp++) {
+                var pMatch = message.match(plaintiffPatterns[pp]);
+                if (pMatch) {
+                    plaintiff = pMatch[1].trim();
+                    // Clean up common suffixes
+                    plaintiff = plaintiff.replace(/المحدودة|التجارية|الشركة/g, '').trim();
+                    break;
+                }
+            }
+            
+            var defendantPatterns = [
+                /ضد[:\s]*([^\n]+?)(?:\s+المحدودة|\s+لدى|\n|$)/,
+                /المدعى عليه[:\s]*([^\n]+?)(?:\n|$)/
+            ];
+            
+            for (var dp = 0; dp < defendantPatterns.length; dp++) {
+                var dMatch = message.match(defendantPatterns[dp]);
+                if (dMatch) {
+                    defendant = dMatch[1].trim();
+                    defendant = defendant.replace(/المحدودة|التجارية|الشركة/g, '').trim();
+                    break;
+                }
+            }
+            
+            // Try to find Gregorian date first (DD/MM/YYYY format)
+            var gregorianDate = null;
+            var gregorianMatch = message.match(/(\d{2})\/(\d{2})\/(\d{4})\s*م/);
+            
+            if (gregorianMatch) {
+                var day = parseInt(gregorianMatch[1]);
+                var month = parseInt(gregorianMatch[2]) - 1; // JS months are 0-indexed
+                var year = parseInt(gregorianMatch[3]);
+                gregorianDate = new Date(year, month, day);
+            } else {
+                // Try Hijri date patterns
+                var dateMatch = null;
+                var datePatterns = [
+                    /المحددة بتاريخ[:\s]*(\d{2})\/(\d{2})\/(\d{4})/,
+                    /بتاريخ[:\s]*(\d{2})\/(\d{2})\/(\d{4})/,
+                    /التاريخ[:\s]*(\d{2})\/(\d{2})\/(\d{4})/,
+                    /يوم[:\s]*(\d{2})\/(\d{2})\/(\d{4})/,
+                    /في[:\s]*(\d{2})\/(\d{2})\/(\d{4})/,
+                    /(\d{2})\/(\d{2})\/(\d{4})\s*هـ?/
+                ];
+                
+                for (var dtp = 0; dtp < datePatterns.length; dtp++) {
+                    dateMatch = message.match(datePatterns[dtp]);
+                    if (dateMatch) break;
+                }
+                
+                if (!dateMatch) return null; // Skip if no date found
+                
+                // Parse Hijri date and convert to Gregorian
+                var hijriDay = parseInt(dateMatch[1]);
+                var hijriMonth = parseInt(dateMatch[2]);
+                var hijriYear = parseInt(dateMatch[3]);
+                gregorianDate = hijriToGregorian(hijriDay, hijriMonth, hijriYear);
+            }
+            
+            // Extract time - multiple patterns including new formats
+            var timeMatch = null;
+            var timePatterns = [
+                /الساعة[:\s]*(\d{1,2}):(\d{2})\s*(صباحاً?|مساءً?|ظهراً?|ص|م)/,
+                /الساعة[:\s]*(\d{1,2})\s*(صباحاً?|مساءً?|ظهراً?|ص|م)/,
+                /في\s+الساعة[:\s]*(\d{1,2}):(\d{2})\s*(صباحاً?|مساءً?|ص|م)/,
+                /وقت[:\s]*(\d{1,2}):(\d{2})\s*(صباحاً?|مساءً?|ص|م)/,
+                /(\d{1,2}):(\d{2})\s*(صباحاً?|مساءً?|ظهراً?|ص|م)/
+            ];
+            
+            for (var tp = 0; tp < timePatterns.length; tp++) {
+                timeMatch = message.match(timePatterns[tp]);
+                if (timeMatch) break;
+            }
+            
+            if (!timeMatch) return null; // Skip if no time found
+            
+            // Parse time
+            var hours = parseInt(timeMatch[1]);
+            var minutes = timeMatch[2] ? parseInt(timeMatch[2]) : 0;
+            var period = timeMatch[3] || timeMatch[2];
+            
+            // Handle both Arabic and short formats
+            if (period) {
+                if ((period.includes('مساء') || period === 'م') && hours < 12) {
+                    hours += 12;
+                } else if ((period.includes('صباح') || period === 'ص') && hours === 12) {
+                    hours = 0;
+                } else if (period.includes('ظهر')) {
+                    hours = 12;
+                }
+            }
+            
+            var time = (hours < 10 ? '0' : '') + hours + ':' + (minutes < 10 ? '0' : '') + minutes;
+            
+            // Detect session type
+            var sessionType = 'جلسة محكمة';
+            if (message.includes('صلح')) sessionType = 'جلسة صلح';
+            else if (message.includes('عن بعد') || message.includes('مرئية')) sessionType = 'جلسة عن بعد';
+            else if (message.includes('استئناف')) sessionType = 'جلسة استئناف';
+            else if (message.includes('نظر دعوى') || message.includes('نظر الدعوى')) sessionType = 'نظر دعوى';
+            
+            // Create title
+            var title = sessionType;
+            if (caseNumber) {
+                title = sessionType + ' - ' + caseNumber;
+            } else if (plaintiff) {
+                var shortPlaintiff = plaintiff.length > 25 ? plaintiff.substring(0, 22) + '...' : plaintiff;
+                title = sessionType + ' - ' + shortPlaintiff;
+            }
+            
+            // Create description
+            var description = '';
+            if (caseNumber) description += 'رقم القضية: ' + caseNumber + '\n';
+            if (plaintiff) description += 'المقام من: ' + plaintiff + '\n';
+            if (defendant) description += 'ضد: ' + defendant + '\n';
+            
+            // Add original date info
+            if (gregorianMatch) {
+                description += 'التاريخ: ' + gregorianMatch[0];
+            } else {
+                var hijriDateMatch = message.match(/(\d{2})\/(\d{2})\/(\d{4})\s*هـ?/);
+                if (hijriDateMatch) {
+                    description += 'التاريخ الهجري: ' + hijriDateMatch[0];
+                }
+            }
+            
+            var year = gregorianDate.getFullYear();
+            var month = (gregorianDate.getMonth() + 1 < 10 ? '0' : '') + (gregorianDate.getMonth() + 1);
+            var day = (gregorianDate.getDate() < 10 ? '0' : '') + gregorianDate.getDate();
+            
+            return {
+                title: title,
+                date: year + '-' + month + '-' + day,
+                time: time,
+                duration: 60,
+                description: description,
+                type: 'court',
+                reminder: true
+            };
+        }
+
+        async function parseAppointmentText(text) {
+            // Try Claude API first for court messages
+            var looksLikeCourt = text.includes('القضية') || text.includes('الجلسة') || 
+                               text.includes('المحكمة') || text.includes('المقامة') ||
+                               text.includes('الدعوى') || text.includes('نظر') ||
+                               text.includes('صاحب هوية') || text.includes('موعد') ||
+                               text.includes('نبلغكم') || text.includes('للطلب');
+            
+            if (looksLikeCourt) {
+                try {
+                    return await parseWithClaudeAPI(text);
+                } catch (error) {
+                    console.log('Claude API failed, using local parsing');
+                    return parseLocalAppointments(text);
+                }
+            }
+            
+            return parseLocalAppointments(text);
+        }
+
+        async function parseWithClaudeAPI(text) {
+            try {
+                showToast('🤖 التعرف الذكي...');
+                
+                var prompt = `Extract court appointment info from Arabic text. Return ONLY a JSON array.
+
+Text:
+---
+${text}
+---
+
+Rules:
+1. Find ALL appointments in the text (there may be multiple)
+2. For EACH appointment extract:
+   - hijriDate: exact Hijri date as written (format: DD/MM/YYYY)
+   - gregorianDate: exact Gregorian date if mentioned with "م" (format: DD/MM/YYYY)
+   - time: time in 24h format (09:00 not 9:00)
+   - caseNumber: case number if any
+   - sessionType: type in Arabic
+3. Return as JSON array even if only 1 appointment
+4. NO explanations, NO markdown, ONLY JSON array
+
+Example output:
+[{"hijriDate":"25/06/1447","gregorianDate":null,"time":"09:00","caseNumber":"8168","sessionType":"جلسة صلح"}]
+
+Return JSON array now:`;
+
+                var response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 800,
+                        messages: [{role: "user", content: prompt}]
+                    })
+                });
+
+                if (!response.ok) throw new Error('API failed');
+
+                var data = await response.json();
+                var responseText = data.content[0].text.trim();
+                
+                console.log('Claude raw:', responseText);
+                
+                // Super aggressive cleaning
+                responseText = responseText
+                    .replace(/```json/g, '')
+                    .replace(/```/g, '')
+                    .replace(/^[^\[{]*/, '')
+                    .replace(/[^\]}]*$/,'')
+                    .trim();
+                
+                // If starts with { wrap in array
+                if (responseText.startsWith('{')) {
+                    responseText = '[' + responseText + ']';
+                }
+                
+                console.log('Cleaned:', responseText);
+                
+                var parsed = JSON.parse(responseText);
+                if (!Array.isArray(parsed)) parsed = [parsed];
+                
+                console.log('Parsed:', parsed);
+                
+                var appointments = [];
+                var seenAppointments = {};
+                
+                for (var i = 0; i < parsed.length; i++) {
+                    var item = parsed[i];
+                    if (!item.time) continue;
+                    
+                    var finalDate = null;
+                    
+                    // Use Gregorian if available
+                    if (item.gregorianDate) {
+                        var gParts = item.gregorianDate.split('/');
+                        if (gParts.length === 3) {
+                            finalDate = new Date(parseInt(gParts[2]), parseInt(gParts[1])-1, parseInt(gParts[0]));
+                        }
+                    }
+                    
+                    // Convert Hijri
+                    if (!finalDate && item.hijriDate) {
+                        var hParts = item.hijriDate.split('/');
+                        if (hParts.length === 3) {
+                            finalDate = hijriToGregorian(parseInt(hParts[0]), parseInt(hParts[1]), parseInt(hParts[2]));
+                        }
+                    }
+                    
+                    if (!finalDate) continue;
+                    
+                    var dateStr = finalDate.getFullYear() + '-' + 
+                                 (finalDate.getMonth()+1 < 10 ? '0':'') + (finalDate.getMonth()+1) + '-' +
+                                 (finalDate.getDate() < 10 ? '0':'') + finalDate.getDate();
+                    
+                    // Check for duplicates
+                    var key = dateStr + '_' + item.time;
+                    if (seenAppointments[key]) continue;
+                    seenAppointments[key] = true;
+                    
+                    var title = item.sessionType || 'جلسة محكمة';
+                    if (item.caseNumber) title += ' - ' + item.caseNumber;
+                    
+                    var description = '';
+                    if (item.caseNumber) description += 'رقم القضية: ' + item.caseNumber + '\n';
+                    if (item.hijriDate) description += 'التاريخ الهجري: ' + item.hijriDate + '\n';
+                    description += 'تم التعرف بالذكاء الاصطناعي';
+                    
+                    appointments.push({
+                        title: title,
+                        date: dateStr,
+                        time: item.time,
+                        duration: 60,
+                        description: description,
+                        type: 'court',
+                        reminder: true
+                    });
+                }
+                
+                console.log('Final appointments:', appointments);
+                return appointments;
+                
+            } catch (error) {
+                console.error('AI Error:', error);
+                throw error; // Let parent handle fallback
+            }
+        }
+
+        function parseLocalAppointments(text) {
+            // First, try local court message parsing
+            var courtAppointments = parseCourtMessage(text);
+            if (courtAppointments.length > 0) {
+                return courtAppointments;
+            }
+            
+            // Otherwise, parse as regular text
+            var lines = text.split('\n').filter(function(line) { return line.trim(); });
+            var newAppointments = [];
+            
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i];
+                var parts = [line];
+                
+                if (line.includes(' و ')) {
+                    var timeCount = (line.match(/صباح|مساء|عصر|ظهر|\d{1,2}:\d{2}/g) || []).length;
+                    if (timeCount > 1) {
+                        parts = line.split(/\s+و\s+/);
+                    }
+                }
+                
+                for (var j = 0; j < parts.length; j++) {
+                    var part = parts[j].replace(/^(ايضا|أيضا|كذلك|ثم)\s+/i, '').trim();
+                    var appointment = parseLineToAppointment(part);
+                    if (appointment) {
+                        appointment.reminder = true;
+                        
+                        // Check for duplicates before adding
+                        var isDuplicate = false;
+                        for (var k = 0; k < newAppointments.length; k++) {
+                            if (newAppointments[k].date === appointment.date &&
+                                newAppointments[k].time === appointment.time &&
+                                newAppointments[k].title === appointment.title) {
+                                isDuplicate = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!isDuplicate) {
+                            newAppointments.push(appointment);
+                        }
+                    }
+                }
+            }
+            
+            return newAppointments;
+        }
+
+        function parseLineToAppointment(line) {
+            if (!line || line.length < 3) return null;
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            var appointmentDate = new Date(today);
+            var time = null;
+
+            var timePatterns = [
+                { regex: /(\d{1,2}):(\d{2})\s*(صباحا?ً?|مساءً?|عصراً?|ظهراً?)/i, hasMinutes: true },
+                { regex: /(\d{1,2})\s*(صباحا?ً?|مساءً?|عصراً?|ظهراً?)/i, hasMinutes: false },
+                { regex: /الساعة\s+(\d{1,2}):(\d{2})/i, hasMinutes: true },
+                { regex: /الساعة\s+(\d{1,2})\s*(صباحا?ً?|مساءً?|عصراً?|ظهراً?)?/i, hasMinutes: false }
+            ];
+
+            for (var p = 0; p < timePatterns.length; p++) {
+                var pattern = timePatterns[p];
+                var match = line.match(pattern.regex);
+                if (match) {
+                    var hours = parseInt(match[1]);
+                    var minutes = pattern.hasMinutes ? parseInt(match[2]) : 0;
+                    var period = match[pattern.hasMinutes ? 3 : 2];
+                    if (period) {
+                        if ((period.includes('مساء') || period.includes('عصر')) && hours < 12) hours += 12;
+                        else if (period.includes('صباح') && hours === 12) hours = 0;
+                        else if (period.includes('ظهر')) hours = 12;
+                    }
+                    time = (hours < 10 ? '0' : '') + hours + ':' + (minutes < 10 ? '0' : '') + minutes;
+                    line = line.replace(pattern.regex, '').trim();
+                    break;
+                }
+            }
+
+            if (line.match(/غداً?/)) {
+                appointmentDate.setDate(appointmentDate.getDate() + 1);
+                line = line.replace(/غداً?/g, '').trim();
+            } else if (line.includes('بعد غد')) {
+                appointmentDate.setDate(appointmentDate.getDate() + 2);
+                line = line.replace(/بعد غد/g, '').trim();
+            } else if (line.match(/اليوم/)) {
+                line = line.replace(/اليوم/g, '').trim();
+            } else {
+                var daysMap = {
+                    'الأحد': 0, 'الاحد': 0,
+                    'الاثنين': 1, 'الثنين': 1, 'الاتنين': 1,
+                    'الثلاثاء': 2, 'الثلثاء': 2,
+                    'الأربعاء': 3, 'الاربعاء': 3, 'الاربع': 3,
+                    'الخميس': 4,
+                    'الجمعة': 5, 'الجمعه': 5,
+                    'السبت': 6
+                };
+
+                var monthsMap = {
+                    'يناير': 0, 'فبراير': 1, 'مارس': 2, 'أبريل': 3, 'ابريل': 3,
+                    'مايو': 4, 'يونيو': 5, 'يوليو': 6, 'أغسطس': 7, 'اغسطس': 7,
+                    'سبتمبر': 8, 'أكتوبر': 9, 'اكتوبر': 9, 'نوفمبر': 10, 'ديسمبر': 11
+                };
+
+                var foundDay = false;
+                
+                for (var dayName in daysMap) {
+                    var regex = new RegExp('(يوم\\s+)?' + dayName, 'i');
+                    if (line.match(regex)) {
+                        var currentDay = today.getDay();
+                        var targetDay = daysMap[dayName];
+                        var daysUntil = targetDay - currentDay;
+                        
+                        if (daysUntil <= 0) {
+                            daysUntil += 7;
+                        }
+                        
+                        appointmentDate.setDate(appointmentDate.getDate() + daysUntil);
+                        line = line.replace(regex, '').replace(/القادم|الجاي|الجايه/g, '').trim();
+                        foundDay = true;
+                        break;
+                    }
+                }
+                
+                if (!foundDay) {
+                    for (var monthName in monthsMap) {
+                        var datePattern = new RegExp('(\\d{1,2})\\s*' + monthName + '|' + monthName + '\\s*(\\d{1,2})', 'i');
+                        var dateMatch = line.match(datePattern);
+                        if (dateMatch) {
+                            var day = parseInt(dateMatch[1] || dateMatch[2]);
+                            appointmentDate.setMonth(monthsMap[monthName]);
+                            appointmentDate.setDate(day);
+                            
+                            if (appointmentDate < today) {
+                                appointmentDate.setFullYear(appointmentDate.getFullYear() + 1);
+                            }
+                            
+                            line = line.replace(datePattern, '').trim();
+                            break;
+                        }
+                    }
+                }
+
+                var numericPattern = /(\d{1,2})[\/\-](\d{1,2})/;
+                var numMatch = line.match(numericPattern);
+                if (numMatch) {
+                    var day = parseInt(numMatch[1]);
+                    var month = parseInt(numMatch[2]) - 1;
+                    appointmentDate.setMonth(month);
+                    appointmentDate.setDate(day);
+                    
+                    if (appointmentDate < today) {
+                        appointmentDate.setFullYear(appointmentDate.getFullYear() + 1);
+                    }
+                    
+                    line = line.replace(numericPattern, '').trim();
+                }
+            }
+
+            var title = line.replace(/لدي|عندي|موعد|في|ال|ساعة/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!title || title.length < 2) title = 'موعد';
+
+            var year = appointmentDate.getFullYear();
+            var month = (appointmentDate.getMonth() + 1 < 10 ? '0' : '') + (appointmentDate.getMonth() + 1);
+            var dateDay = (appointmentDate.getDate() < 10 ? '0' : '') + appointmentDate.getDate();
+
+            return {
+                title: title,
+                date: year + '-' + month + '-' + dateDay,
+                time: time || '09:00',
+                duration: 60,
+                description: '',
+                type: 'regular'
+            };
+        }
+
+        async function addAppointments() {
+            var textInput = document.getElementById('textInput');
+            var text = textInput.value.trim();
+            if (!text) {
+                showToast('الرجاء كتابة موعد');
+                return;
+            }
+            
+            var newAppointments = await parseAppointmentText(text);
+            
+            if (newAppointments.length === 0) {
+                showToast('لم يتم التعرف على مواعيد');
+                return;
+            }
+            for (var i = 0; i < newAppointments.length; i++) {
+                appointments.push(newAppointments[i]);
+            }
+            saveAppointments();
+            textInput.value = '';
+            displayAppointments();
+            showToast('✅ تم إضافة ' + newAppointments.length + ' موعد');
+        }
+
+        function deleteAppointment(index) {
+            appointments.splice(index, 1);
+            saveAppointments();
+            displayAppointments();
+            showToast('تم حذف الموعد');
+        }
+
+        function addToAppleCalendar(index) {
+            try {
+                var apt = appointments[index];
+                var startDate = new Date(apt.date + ' ' + apt.time);
+                var endDate = new Date(startDate.getTime() + apt.duration * 60000);
+                
+                function formatICSDate(date) {
+                    var year = date.getFullYear();
+                    var month = (date.getMonth() + 1 < 10 ? '0' : '') + (date.getMonth() + 1);
+                    var day = (date.getDate() < 10 ? '0' : '') + date.getDate();
+                    var hours = (date.getHours() < 10 ? '0' : '') + date.getHours();
+                    var minutes = (date.getMinutes() < 10 ? '0' : '') + date.getMinutes();
+                    var seconds = (date.getSeconds() < 10 ? '0' : '') + date.getSeconds();
+                    return year + month + day + 'T' + hours + minutes + seconds;
+                }
+                
+                var icsContent = [
+                    'BEGIN:VCALENDAR',
+                    'VERSION:2.0',
+                    'PRODID:-//Calendar App//AR',
+                    'BEGIN:VEVENT',
+                    'DTSTART:' + formatICSDate(startDate),
+                    'DTEND:' + formatICSDate(endDate),
+                    'SUMMARY:' + apt.title,
+                    'DESCRIPTION:' + (apt.description || '').replace(/\n/g, '\\n'),
+                    'UID:' + Date.now() + '@calendar'
+                ];
+                
+                // Add reminder (1 day before)
+                if (apt.reminder) {
+                    icsContent.push('BEGIN:VALARM');
+                    icsContent.push('TRIGGER:-P1D');
+                    icsContent.push('ACTION:DISPLAY');
+                    icsContent.push('DESCRIPTION:تذكير: ' + apt.title);
+                    icsContent.push('END:VALARM');
+                }
+                
+                icsContent.push('END:VEVENT');
+                icsContent.push('END:VCALENDAR');
+                
+                var blob = new Blob([icsContent.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = apt.title + '.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                showToast('📥 تم تحميل الملف مع تنبيه قبل بيوم');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ حدث خطأ');
+            }
+        }
+
+        function exportAllToCalendar() {
+            try {
+                if (appointments.length === 0) {
+                    showToast('⚠️ لا توجد مواعيد');
+                    return;
+                }
+                
+                function formatICSDate(date) {
+                    var year = date.getFullYear();
+                    var month = (date.getMonth() + 1 < 10 ? '0' : '') + (date.getMonth() + 1);
+                    var day = (date.getDate() < 10 ? '0' : '') + date.getDate();
+                    var hours = (date.getHours() < 10 ? '0' : '') + date.getHours();
+                    var minutes = (date.getMinutes() < 10 ? '0' : '') + date.getMinutes();
+                    var seconds = (date.getSeconds() < 10 ? '0' : '') + date.getSeconds();
+                    return year + month + day + 'T' + hours + minutes + seconds;
+                }
+                
+                var icsContent = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Calendar App//AR'];
+                
+                for (var i = 0; i < appointments.length; i++) {
+                    var apt = appointments[i];
+                    var startDate = new Date(apt.date + ' ' + apt.time);
+                    var endDate = new Date(startDate.getTime() + apt.duration * 60000);
+                    
+                    icsContent.push('BEGIN:VEVENT');
+                    icsContent.push('DTSTART:' + formatICSDate(startDate));
+                    icsContent.push('DTEND:' + formatICSDate(endDate));
+                    icsContent.push('SUMMARY:' + apt.title);
+                    icsContent.push('DESCRIPTION:' + (apt.description || '').replace(/\n/g, '\\n'));
+                    icsContent.push('UID:' + Date.now() + '-' + i + '@calendar');
+                    
+                    if (apt.reminder) {
+                        icsContent.push('BEGIN:VALARM');
+                        icsContent.push('TRIGGER:-P1D');
+                        icsContent.push('ACTION:DISPLAY');
+                        icsContent.push('DESCRIPTION:تذكير: ' + apt.title);
+                        icsContent.push('END:VALARM');
+                    }
+                    
+                    icsContent.push('END:VEVENT');
+                }
+                
+                icsContent.push('END:VCALENDAR');
+                
+                var blob = new Blob([icsContent.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'جميع_المواعيد.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                showToast('✅ تم تحميل ' + appointments.length + ' موعد مع التنبيهات');
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('❌ حدث خطأ');
+            }
+        }
+
+        function displayAppointments() {
+            var listContainer = document.getElementById('appointmentsList');
+            var countBadge = document.getElementById('countBadge');
+            var exportAllBtn = document.getElementById('exportAllBtn');
+            var deleteAllBtn = document.getElementById('deleteAllBtn');
+            
+            countBadge.textContent = appointments.length;
+
+            if (appointments.length > 0) {
+                exportAllBtn.style.display = 'block';
+                deleteAllBtn.style.display = 'block';
+            } else {
+                exportAllBtn.style.display = 'none';
+                deleteAllBtn.style.display = 'none';
+            }
+
+            if (appointments.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div>لا توجد مواعيد</div></div>';
+                return;
+            }
+
+            appointments.sort(function(a, b) {
+                return new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time);
+            });
+
+            var html = '';
+            for (var i = 0; i < appointments.length; i++) {
+                var apt = appointments[i];
+                var appointmentDate = new Date(apt.date + ' ' + apt.time);
+                var dateStr = appointmentDate.toLocaleDateString('ar-SA', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+                var timeStr = appointmentDate.toLocaleTimeString('ar-SA', {
+                    hour: '2-digit', minute: '2-digit', hour12: false
+                });
+                
+                var cardClass = 'appointment-card';
+                if (apt.type === 'court') cardClass += ' court-session';
+                
+                html += '<div class="' + cardClass + '">';
+                
+                if (apt.type === 'court') {
+                    html += '<div class="appointment-badge">⚖️ جلسة محكمة</div>';
+                }
+                
+                html += '<div class="appointment-title">' + apt.title + '</div>';
+                html += '<div class="appointment-meta">';
+                html += '<div class="meta-item"><span>📅</span><span>' + dateStr + '</span></div>';
+                html += '<div class="meta-item"><span>⏰</span><span>' + timeStr + '</span></div>';
+                
+                if (apt.reminder) {
+                    html += '<div class="meta-item"><span class="reminder-badge">🔔 تنبيه قبل بيوم</span></div>';
+                }
+                
+                html += '</div>';
+                
+                if (apt.description) {
+                    html += '<div class="appointment-description">' + apt.description.replace(/\n/g, '<br>') + '</div>';
+                }
+                
+                html += '<div class="appointment-actions">';
+                html += '<button class="btn-action btn-apple" onclick="addToAppleCalendar(' + i + ')">🍎 إضافة للتقويم</button>';
+                html += '<button class="btn-action btn-delete" onclick="deleteAppointment(' + i + ')">🗑️ حذف</button>';
+                html += '</div></div>';
+            }
+            listContainer.innerHTML = html;
+        }
+
+        loadAppointments();
+        displayAppointments();
+    </script>
+</body>
+</html>
